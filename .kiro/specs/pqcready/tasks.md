@@ -160,13 +160,14 @@ Legend: **Status** — `Completed` | `Ready` (not started, unblocked) | `Blocked
 - **Verification:** Checklist completed with no discrepancies; any discrepancy found is logged as a follow-up task before this task is marked Completed.
 
 ## Task 21: Initialize version control
-- **Status:** Ready
+- **Status:** Completed
 - **Requirement:** Supports all (project hygiene)
-- **Description:** `PQCReady` is not yet a git repository — `git status` currently fails with "not a git repository" at its root, so no work done so far has been committed.
+- **Description:** `PQCReady` had no git repository — `git status` failed with "not a git repository" at its root, so no work done so far had been committed.
 - **Implementation:**
-  - `git init` in `/Users/meetme/Desktop/AGI/KiroFolder/PQCReady`
-  - Initial commit of the full scaffold, `src/`, and `.kiro/specs/pqcready/{requirements,design,tasks}.md`
-- **Verification:** `git log` shows the initial commit; `git status` reports a clean working tree immediately after.
+  - `git init` in `/Users/meetme/Desktop/AGI/KiroFolder/PQCReady` (local `user.name`/`user.email` set on this repo only, since no global git identity was configured on this machine)
+  - Tightened `.gitignore` to also exclude `tsc -b` build artifacts (`*.tsbuildinfo`, `vite.config.js`, `vite.config.d.ts`) that had accumulated alongside `node_modules`/`dist`
+  - Single initial commit (`5ade655`) of the full scaffold, `src/` (including the three test files), and `.kiro/specs/pqcready/{requirements,design,tasks}.md` — 35 files, 7,475 lines
+- **Verification:** `git log --oneline` shows the initial commit; `git status` reports a clean working tree immediately after. Confirmed via `git diff --cached --stat` before committing that no build artifacts or `node_modules` were staged.
 
 ## Task 22: Add a project README
 - **Status:** Ready
