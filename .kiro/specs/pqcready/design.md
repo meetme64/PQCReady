@@ -134,6 +134,36 @@ function computePriorityMatrix(systems: SystemRecord[]): PriorityMatrixCell[];
 
 `KpiCard` renders a label/value/caption triplet styled as a dashboard tile. `StatusPill` renders any status string (completion, criticality, exposure, compliance, quantum-exposure, priority tier) as a colored pill, deriving its CSS class from the value itself so new enumeration values automatically get a (neutral-styled) pill without a code change, though intentional colors exist for every value currently defined in `types.ts`.
 
+### Workspace Scanner (`src/lib/cryptoScanPatterns.ts`, `src/lib/workspaceScanner.ts`, `src/lib/workspaceScanCsv.ts`, `src/hooks/useWorkspaceScan.ts`, `src/components/WorkspaceScanPanel.tsx`, `src/components/WorkspaceScanResults.tsx`)
+
+A second, independent tool on the Import page (Requirement 10) that audits the user's own local source code for cryptography usage, rather than an imported spreadsheet. It is deliberately decoupled from the `SystemRecord` pipeline above: no result from this tool is written to `db.systems`, and nothing scanned ever leaves the browser.
+
+`cryptoScanPatterns.ts` is the pure keyword layer — word-boundary-anchored regex patterns (to avoid the "rsa" inside "universal" class of false positive found during manual auditing) grouped into four `CryptoTermCategory` values, exposed as `scanTextForCryptoTerms(text: string): CryptoTermMatch[]`.
+
+`workspaceScanner.ts` is the browser-filesystem layer, built on the File System Access API:
+
+```typescript
+function isWorkspaceScanSupported(): boolean; // feature-detects window.showDirectoryPicker
+async function scanWorkspace(root: FileSystemDirectoryHandle, onProgress?: (msg: string) => void): Promise<WorkspaceScanSummary>;
+```
+
+Internally it runs in two phases so that discovery (cheap — directory names only) is never conflated with auditing (expensive — file content reads):
+
+1. `discoverRepositories(root)` recursively walks directory handles looking only at entry names. A directory is a repository if it directly contains a `.git` entry; the walker records it and does not descend into `.git` itself, and never descends into `node_modules`/`dist`/`build`/`.next`/etc. (the same exclusion set used in phase 2).
+2. `auditRepository(repo)` walks each discovered repository's own subtree, skipping the same excluded directories plus binary-extension and oversized files, reads each remaining file's text via `FileSystemFileHandle.getFile().text()`, and runs it through `scanTextForCryptoTerms`.
+
+A shared `ScanLimitState` tracks a running file count and a `limitsHit` flag against `MAX_FILES_PER_SCAN` (5,000), `MAX_FILE_SIZE_BYTES` (300,000), and `MAX_DIRECTORY_DEPTH` (15), so a very large workspace degrades to a partial, flagged result instead of freezing the tab.
+
+`workspaceScanCsv.ts` flattens a `WorkspaceScanSummary` into one CSV row per (repository, impacted module, matched term), emitting exactly one "No cryptography modules found" row for a repository with zero findings rather than omitting it.
+
+`useWorkspaceScan.ts` is the only piece that talks to `showDirectoryPicker()` directly, turning picker-cancel (`DOMException` named `AbortError`), unsupported-browser, scanning-in-progress, done, and error outcomes into a single `WorkspaceScanStatus` the UI renders against.
+
+`WorkspaceScanPanel.tsx` is the top-half trigger/status UI; `WorkspaceScanResults.tsx` is the bottom-half results UI — KPI cards, the global "No cryptography modules found" banner, and a repository table whose rows expand (reusing the same click-to-expand pattern as `InventoryPage`'s row detail) to list Impacted Modules and their matched-term pills.
+
+### Ambient typing (`src/fileSystemAccess.d.ts`)
+
+TypeScript's bundled DOM lib already declares `FileSystemHandle`, `FileSystemDirectoryHandle` (including its async-iterable `entries()`/`values()`/`keys()`, gated behind the `"DOM.AsyncIterable"` lib entry added to `tsconfig.json`), and `FileSystemFileHandle`. It does not yet declare `Window.showDirectoryPicker()`, so a minimal ambient interface for that one method is declared here rather than redeclaring anything the DOM lib already provides.
+
 ## Data Models
 
 All types are defined in `src/types.ts`.
