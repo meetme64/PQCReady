@@ -15,6 +15,7 @@ export function ImportPage() {
   const [outcome, setOutcome] = useState<ImportOutcome | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const workspaceScan = useWorkspaceScan();
 
   async function handleFileSelected(file: File) {
     setError(null);
