@@ -24,6 +24,9 @@ PQCReady is a browser-based web application that helps an organization assess it
 - **Import Report**: The record of a single import operation's row counts, rejections, and warnings.
 - **Insufficient-Data System**: A System Record missing Criticality, Exposure, and/or classifiable Algorithm Finding data, and therefore excluded from numeric Priority Score ranking.
 - **Sample Data**: Fictitious demonstration System Records, clearly labeled as not a real assessment.
+- **Workspace Scan**: A separate, local-only tool that enumerates Git repositories inside a user-selected folder and scans each repository's own source files for cryptography-indicator text, distinct from the imported System Record inventory above.
+- **Impacted Module**: One file within a scanned repository that matched one or more cryptography-indicator terms.
+- **Repository Scan Entry**: The aggregated Workspace Scan result for one discovered Git repository: its name, path, files scanned, total items found, and Impacted Modules.
 
 ## Requirements
 
