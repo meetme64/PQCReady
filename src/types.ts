@@ -101,3 +101,59 @@ export interface ImportReport {
   sourceFileName: string;
   isSampleData: boolean;
 }
+
+/**
+ * Workspace Git-repository cryptography scan.
+ *
+ * This is a separate, local-only tool from the CSV/XLSX inventory import
+ * above: instead of assessing systems the user describes in a spreadsheet,
+ * it inspects the user's own local source code (via the browser's File
+ * System Access API) for text that indicates cryptography usage. Results
+ * are never persisted to IndexedDB and never leave the browser.
+ */
+
+/** Category grounded in the same algorithm families discussed in the
+ * supplied framework (§2.1, §2.2, §2.5, §4.1), used only to label which
+ * kind of term matched — not to assert quantum-safety of the match. */
+export type CryptoTermCategory =
+  | 'Classical Asymmetric Algorithm'
+  | 'Symmetric / Hash Algorithm'
+  | 'Cryptographic Library or Protocol'
+  | 'Post-Quantum / Quantum-Safe Term';
+
+export interface CryptoTermMatch {
+  term: string;
+  category: CryptoTermCategory;
+}
+
+/** One file within a scanned repository that matched one or more terms. */
+export interface ImpactedModule {
+  /** Path relative to the repository root, e.g. "src/lib/db.ts". */
+  filePath: string;
+  matches: CryptoTermMatch[];
+}
+
+export interface RepositoryScanEntry {
+  repoName: string;
+  /** Path relative to the folder the user selected, '' if the selected folder is itself the repo root. */
+  repoPath: string;
+  filesScanned: number;
+  /** Total individual term hits across every impacted module in this repo. */
+  itemsFoundCount: number;
+  impactedModules: ImpactedModule[];
+}
+
+export interface WorkspaceScanSummary {
+  scannedAt: string;
+  rootFolderName: string;
+  repositoriesFound: number;
+  repositoriesWithCryptoUsage: number;
+  repositoriesWithoutCryptoUsage: number;
+  totalImpactedModules: number;
+  totalItemsFound: number;
+  repositories: RepositoryScanEntry[];
+  /** True if a file-count, file-size, or directory-depth safety limit was reached before the scan could cover everything. */
+  limitsHit: boolean;
+}
+
+export type WorkspaceScanStatus = 'unsupported' | 'idle' | 'scanning' | 'done' | 'error';
