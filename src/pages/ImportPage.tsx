@@ -159,6 +159,16 @@ export function ImportPage() {
           </div>
         </div>
       )}
+
+      <hr style={{ border: 'none', borderTop: '1px solid var(--color-border)', margin: '32px 0' }} />
+
+      <WorkspaceScanPanel
+        status={workspaceScan.status}
+        progressMessage={workspaceScan.progressMessage}
+        error={workspaceScan.error}
+        onScan={() => void workspaceScan.runScan()}
+      />
+      <WorkspaceScanResults summary={workspaceScan.summary} />
     </div>
   );
 }
