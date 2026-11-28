@@ -430,6 +430,14 @@ A `null` weight means "cannot be scored from available data" and routes that `Sy
 
 **Persistence failures:** Dexie operations (`bulkAdd`, `clear`, `put`) are awaited inside `async` handlers; if IndexedDB is unavailable (e.g. private-browsing restrictions in some browsers), the promise rejection surfaces as a thrown error in the commit handler, caught at the same level as parse errors, so the user sees a failure message rather than a silently-empty inventory.
 
+**Unsupported browser for the Workspace Scan:** `isWorkspaceScanSupported()` is checked both at hook-initialization time (sets the initial `WorkspaceScanStatus` to `'unsupported'`) and again inside `runScan()` before calling `showDirectoryPicker()`, so `WorkspaceScanPanel` never shows a trigger button that would immediately fail in Firefox or Safari.
+
+**Directory-picker cancellation:** `showDirectoryPicker()` rejects with a `DOMException` named `AbortError` when the user dismisses the native picker. `useWorkspaceScan` checks for exactly that case and returns to `'idle'` silently; every other rejection is treated as a real error and surfaces in an `alert-error` banner via `WorkspaceScanPanel`.
+
+**Scan-time file read failures:** `auditRepository`'s per-file `file.text()` call is wrapped in its own `try`/`catch`; an unreadable file (e.g. one that changed on disk mid-scan, or isn't valid UTF-8) is skipped rather than aborting the entire repository's — or the entire workspace's — scan.
+
+**Scan limits:** `limitsHit` is a single boolean surfaced on `WorkspaceScanSummary`, shown as an explicit caption in `WorkspaceScanResults` ("this result may be incomplete") rather than left for the user to infer from a suspiciously round file count.
+
 ## Performance Considerations
 
 PQCReady is scoped for a single organization's inventory (expected low hundreds to low thousands of systems), not internet-scale data, so the design favors simplicity over premature optimization:
