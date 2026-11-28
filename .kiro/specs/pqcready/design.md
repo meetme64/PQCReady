@@ -216,6 +216,48 @@ interface ImportReport {
 }
 ```
 
+Workspace Scan models, also in `src/types.ts`, deliberately kept separate from `SystemRecord`/`ImportReport` above since they describe a different subject (the user's own source code, not an assessed system):
+
+```typescript
+type CryptoTermCategory =
+  | 'Classical Asymmetric Algorithm'
+  | 'Symmetric / Hash Algorithm'
+  | 'Cryptographic Library or Protocol'
+  | 'Post-Quantum / Quantum-Safe Term';
+
+interface CryptoTermMatch {
+  term: string;
+  category: CryptoTermCategory;
+}
+
+interface ImpactedModule {
+  filePath: string; // relative to the repository root
+  matches: CryptoTermMatch[];
+}
+
+interface RepositoryScanEntry {
+  repoName: string;
+  repoPath: string; // relative to the user-selected folder; '' if that folder is itself the repo root
+  filesScanned: number;
+  itemsFoundCount: number; // total term hits across every impacted module in this repo
+  impactedModules: ImpactedModule[];
+}
+
+interface WorkspaceScanSummary {
+  scannedAt: string;
+  rootFolderName: string;
+  repositoriesFound: number;
+  repositoriesWithCryptoUsage: number;
+  repositoriesWithoutCryptoUsage: number;
+  totalImpactedModules: number;
+  totalItemsFound: number;
+  repositories: RepositoryScanEntry[];
+  limitsHit: boolean;
+}
+
+type WorkspaceScanStatus = 'unsupported' | 'idle' | 'scanning' | 'done' | 'error';
+```
+
 Calculation-layer models (`src/lib/calculations.ts`):
 
 ```typescript
