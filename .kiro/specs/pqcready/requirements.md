@@ -150,6 +150,28 @@ PQCReady is a browser-based web application that helps an organization assess it
 3. WHEN the user loads the app at its root URL, THE App SHALL redirect to the Import Page.
 4. WHEN the user navigates to an unrecognized URL, THE App SHALL redirect to the Import Page.
 
+### Requirement 10: Workspace Git Repository Cryptography Scan
+
+**User Story:** As an assessor, I want to scan my local workspace for Git repositories and audit each one for cryptography usage, in addition to importing a spreadsheet inventory, so that I can discover what's actually in my own source code without manually grepping every repository myself.
+
+#### Acceptance Criteria
+
+1. THE Import Page SHALL present the Workspace Scan as an additional tool alongside, not a replacement for, the CSV/XLSX upload flow (Requirement 1).
+2. WHEN the browser does not implement the File System Access API, THE Workspace Scan Panel SHALL display a notice that the tool requires a Chromium-based browser (Chrome, Edge, Opera) and SHALL NOT present a scan trigger.
+3. WHEN the user selects "Select a folder to scan" in a supporting browser, THE App SHALL invoke the browser's native directory picker and SHALL NOT scan anything until the user grants access to a folder.
+4. WHEN the user cancels the directory picker, THE App SHALL return to its prior idle state without displaying an error.
+5. THE Workspace Scanner SHALL identify a folder as a Git repository if and only if it directly contains a `.git` entry, and SHALL NOT descend into a `.git` entry's own contents.
+6. THE Workspace Scanner SHALL NOT descend into `node_modules`, `dist`, `build`, or other common dependency/output directories when discovering repositories or auditing their files.
+7. FOR EACH discovered repository, THE Workspace Scanner SHALL read each non-excluded, non-binary file under a configured size limit and SHALL scan its text for cryptography-indicator terms (classical asymmetric algorithms, symmetric/hash algorithms, cryptographic libraries/protocols, and post-quantum terms).
+8. THE Workspace Scanner SHALL enforce a maximum file-size, total-file-count, and directory-depth limit, and SHALL surface a `limitsHit` flag to the user when any limit is reached rather than silently truncating results without notice.
+9. THE Workspace Scan Results SHALL display, at minimum: the total number of repositories found, the number of repositories with at least one cryptography-indicator item found, and the number with none found.
+10. WHEN zero cryptography-indicator items are found across every scanned repository, THE Workspace Scan Results SHALL display the literal text "No cryptography modules found."
+11. FOR EACH repository with zero items found, THE Workspace Scan Results SHALL display "No cryptography modules found" for that repository rather than an empty list.
+12. THE Workspace Scan Results SHALL render each repository's name as a clickable control that expands to show its Impacted Modules (file path and matched terms) and collapses on a second click.
+13. THE Workspace Scan Results SHALL provide a "Download CSV" action that exports one row per repository/Impacted Module/matched-term combination, with repositories that have zero Impacted Modules represented by exactly one row rather than omitted.
+14. THE App SHALL NOT persist Workspace Scan results to IndexedDB or any other storage; results SHALL exist only in the current page's memory and SHALL be lost on navigation away or reload.
+15. THE Workspace Scanner SHALL NOT transmit any scanned file content or path off the user's device; scanning SHALL occur entirely within the browser.
+
 ## Out of Scope
 
 - Algorithm Selection and Standardisation (Phase 2), Validation and Pilot (Phase 3), Implementation (Phase 4), and Monitoring and Resilience (Phase 5) activities defined elsewhere in the Framework.
@@ -157,3 +179,6 @@ PQCReady is a browser-based web application that helps an organization assess it
 - Server-side or cloud data storage; v1 persists data in the browser only.
 - Generation of downloadable workbook/PDF artifact packs (executive brief, vendor questionnaires, risk register) beyond the in-app Dashboard, Priority Matrix, and Methodology views.
 - Any KPI, score, or compliance determination not traceable to the supplied Framework or to data present in the imported inventory.
+- Workspace Scan support in non-Chromium browsers (Firefox, Safari): the File System Access API is not implemented there, and no fallback (e.g. `<input webkitdirectory>`) is in scope for v1.
+- Detection of Git repositories via worktrees, submodule `.git` files (as opposed to `.git` directories), or any parsing of actual Git history/objects — the scan only detects a `.git` directory's presence and reads the repository's current working-tree files.
+- Static analysis of scanned source code; the Workspace Scan is a keyword/text-pattern scan only and does not determine whether a matched term is reachable, executed, or security-relevant in context.
