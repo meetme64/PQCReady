@@ -5,6 +5,9 @@ import type { ImportOutcome } from '../lib/importer';
 import { buildSampleImportOutcome } from '../lib/sampleData';
 import { buildTemplateCsv, downloadTextFile } from '../lib/csvTemplate';
 import { appendSystems, replaceAllSystems, saveImportReport } from '../lib/db';
+import { useWorkspaceScan } from '../hooks/useWorkspaceScan';
+import { WorkspaceScanPanel } from '../components/WorkspaceScanPanel';
+import { WorkspaceScanResults } from '../components/WorkspaceScanResults';
 
 export function ImportPage() {
   const navigate = useNavigate();
