@@ -120,7 +120,7 @@ function computePriorityMatrix(systems: SystemRecord[]): PriorityMatrixCell[];
 
 | Page | Responsibility |
 |---|---|
-| `ImportPage` | File upload, template download, sample-data load, pre-commit review (counts, rejections, warnings), Replace/Append commit actions. |
+| `ImportPage` | File upload, template download, sample-data load, pre-commit review (counts, rejections, warnings), Replace/Append commit actions, **and** the Workspace Scan tool (below) as an additive second import-adjacent capability. |
 | `InventoryPage` | Searchable/filterable table of all `SystemRecord`s; expandable row detail showing algorithm findings, citations, and import warnings; inventory clear action with confirmation. |
 | `DashboardPage` | KPI cards for Phase 1 readiness and the four activity breakdowns; summary tables for criticality, cryptographic exposure, and compliance; vendor-dependency rollup. |
 | `PriorityMatrixPage` | Criticality × cryptographic-exposure count matrix; ranked, scored priority list; separate "insufficient data" list. |
