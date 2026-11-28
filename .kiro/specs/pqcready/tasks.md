@@ -177,6 +177,73 @@ Legend: **Status** — `Completed` | `Ready` (not started, unblocked) | `Blocked
   - Create `README.md`: `npm install`, `npm run dev`, `npm run build`, `npm test`; link to the CSV template; one-paragraph scope statement matching `requirements.md` → Out of Scope
 - **Verification:** A reader unfamiliar with the project can get the app running from the README alone.
 
+## Task 23: Add File System Access API typing and lib support
+- **Status:** Completed
+- **Requirement:** 10.3 (infrastructure for the Workspace Scan change request)
+- **Description:** TypeScript's bundled DOM lib declares `FileSystemHandle`/`FileSystemDirectoryHandle`/`FileSystemFileHandle` but not `Window.showDirectoryPicker()`, and gates the handles' async-iterable methods behind a lib option not enabled by default.
+- **Implementation:** `src/fileSystemAccess.d.ts` (minimal ambient `Window.showDirectoryPicker` declaration); added `"DOM.AsyncIterable"` to `tsconfig.json`'s `lib` array.
+- **Verification:** `npm run build` (`tsc -b && vite build`) succeeds with 0 type errors against the new File System Access API usage in `workspaceScanner.ts`.
+
+## Task 24: Add the Workspace Scan data model
+- **Status:** Completed
+- **Requirement:** 10.9-10.13
+- **Description:** Model the Workspace Scan's results as types distinct from `SystemRecord`/`ImportReport`, since this tool audits the user's own source code rather than an imported inventory.
+- **Implementation:** `src/types.ts` — `CryptoTermCategory`, `CryptoTermMatch`, `ImpactedModule`, `RepositoryScanEntry`, `WorkspaceScanSummary`, `WorkspaceScanStatus`.
+- **Verification:** `npm run build` type-checks; consumed without error by `workspaceScanner.ts`, `workspaceScanCsv.ts`, `useWorkspaceScan.ts`, and both new UI components.
+
+## Task 25: Add crypto keyword scan patterns
+- **Status:** Completed
+- **Requirement:** 10.7 — Design Properties (pattern layer underlying Properties 11-12)
+- **Description:** Build a word-boundary-safe keyword scanner for arbitrary source text, covering classical asymmetric, symmetric/hash, library/protocol, and post-quantum categories.
+- **Implementation:** `src/lib/cryptoScanPatterns.ts` — `scanTextForCryptoTerms`; `src/lib/cryptoScanPatterns.test.ts` (31 tests, including false-positive-avoidance cases for "universal"/"aesthetic"/"falconry").
+- **Verification:** `npx vitest run src/lib/cryptoScanPatterns.test.ts` → 31/31 passing.
+
+## Task 26: Add the two-phase workspace scanner engine
+- **Status:** Completed
+- **Requirement:** 10.2, 10.5, 10.6, 10.7, 10.8, 10.15 — Design Properties 11, 12
+- **Description:** Discover Git repositories by directory name only (phase 1), then audit each discovered repository's files for cryptography terms (phase 2), bounded by file-count/size/depth limits, excluding dependency/output directories, never transmitting anything off-device.
+- **Implementation:** `src/lib/workspaceScanner.ts` — `isWorkspaceScanSupported`, `discoverRepositories`, `auditRepository`, `scanWorkspace`.
+- **Verification:** `npm run build` type-checks against real `FileSystemDirectoryHandle`/`FileSystemFileHandle` usage; manually verified the exclusion list and `.git`-detection-without-descent logic by code inspection (automated test coverage for this module is a known gap — see `design.md` → Testing Strategy).
+
+## Task 27: Add CSV export for the Workspace Scan
+- **Status:** Completed
+- **Requirement:** 10.13
+- **Description:** Flatten a `WorkspaceScanSummary` into a downloadable CSV, with zero-finding repositories represented by exactly one row rather than omitted.
+- **Implementation:** `src/lib/workspaceScanCsv.ts` — `buildWorkspaceScanCsv`.
+- **Verification:** `npm run build` type-checks; row-reconciliation logic manually traced against a hand-built summary.
+
+## Task 28: Add the useWorkspaceScan hook
+- **Status:** Completed
+- **Requirement:** 10.2, 10.3, 10.4
+- **Description:** Encapsulate the picker-cancel/unsupported-browser/scanning/done/error state machine for the Import page's scan tool.
+- **Implementation:** `src/hooks/useWorkspaceScan.ts`.
+- **Verification:** `npm run build` type-checks; `AbortError` cancel-path and unsupported-browser gating verified by code inspection.
+
+## Task 29: Build and wire in the Workspace Scan UI
+- **Status:** Completed
+- **Requirement:** 10.1, 10.2, 10.9, 10.10, 10.11, 10.12, 10.13, 10.14
+- **Description:** Render the scan trigger/status (top half) and KPI/repository-table/CSV-download results (bottom half) additively on the Import page, below the existing CSV/XLSX upload flow.
+- **Implementation:** `src/components/WorkspaceScanPanel.tsx`, `src/components/WorkspaceScanResults.tsx`, wired into `src/pages/ImportPage.tsx` below a divider.
+- **Verification:** `npm run build` succeeds (61 modules transformed, up from 55); manual interactive verification in a Chromium browser pending (Task 31).
+
+## Task 30: Update the spec trio for the Workspace Scan change request
+- **Status:** Completed
+- **Requirement:** Supports all (traceability)
+- **Description:** Record this change request in `requirements.md` (new Requirement 10, glossary terms, Out of Scope additions), `design.md` (new component docs, data models, Properties 11-12, error handling, performance notes, test coverage and QA checklist), and this file.
+- **Implementation:** `.kiro/specs/pqcready/{requirements,design,tasks}.md`.
+- **Verification:** Every acceptance criterion in Requirement 10 has a corresponding implementation note above and a component/test reference in `design.md`.
+
+## Task 31: Manual QA pass for the Workspace Scan tool
+- **Status:** Ready
+- **Requirement:** 10.1-10.15 (end-to-end UI behavior in a real browser)
+- **Description:** Run `npm run dev` in a Chromium browser and walk through the Workspace Scan checklist from `design.md` → Testing Strategy.
+- **Implementation:**
+  - Scan a folder containing a repository with crypto terms, one Git repo with none, and a non-Git folder; hand-verify the KPI counts
+  - Confirm the global and per-repository "No cryptography modules found" messages appear exactly when expected
+  - Confirm repository rows expand/collapse and the CSV download reconciles
+  - Confirm picker cancellation and, in Firefox/Safari, the unsupported-browser notice
+- **Verification:** Checklist completed with no discrepancies in an actual Chromium browser session; this is the one task in the feature not yet verified outside of code inspection and the build/type-check.
+
 ## Summary
 
 | # | Task | Status |
