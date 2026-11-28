@@ -268,7 +268,16 @@ Legend: **Status** — `Completed` | `Ready` (not started, unblocked) | `Blocked
 | 18 | Unit tests — Algorithm Classifier | Completed |
 | 19 | Unit tests — Calculation Engine | Completed |
 | 20 | Manual QA pass | Ready |
-| 21 | Initialize version control | Ready |
+| 21 | Initialize version control | Completed |
 | 22 | Add README | Ready |
+| 23 | File System Access API typing/lib | Completed |
+| 24 | Workspace Scan data model | Completed |
+| 25 | Crypto keyword scan patterns | Completed |
+| 26 | Two-phase workspace scanner engine | Completed |
+| 27 | Workspace Scan CSV export | Completed |
+| 28 | useWorkspaceScan hook | Completed |
+| 29 | Workspace Scan UI, wired into Import page | Completed |
+| 30 | Spec trio updated for the change request | Completed |
+| 31 | Manual QA pass — Workspace Scan | Ready |
 
-19 of 22 tasks completed (82/82 automated tests passing across `normalize.test.ts`, `algorithmClassification.test.ts`, and `calculations.test.ts`; `npm run build` still succeeds with 0 type errors). The remaining 3 are a manual UI QA pass, `git init`, and a README — no further product features are pending against `requirements.md`.
+28 of 31 tasks completed (113/113 automated tests passing across `normalize.test.ts`, `algorithmClassification.test.ts`, `calculations.test.ts`, and the new `cryptoScanPatterns.test.ts`; `npm run build` still succeeds with 0 type errors, 61 modules). The remaining 3 are two manual UI QA passes (original app, and the new Workspace Scan tool in a real Chromium browser) and a README — no further product features are pending against `requirements.md`.
