@@ -402,6 +402,18 @@ A `null` weight means "cannot be scored from available data" and routes that `Sy
 
 **Validates: Requirements 9.2**
 
+### Property 11: Repository detection never descends into its own `.git`
+
+*For any* directory containing a `.git` entry, `discoverRepositories` SHALL record that directory as a repository root and SHALL NOT recurse into the `.git` entry itself, regardless of how large or deep `.git`'s own internal object store is.
+
+**Validates: Requirements 10.5, 10.6**
+
+### Property 12: A repository's finding counts always reconcile
+
+*For any* `RepositoryScanEntry`, `itemsFoundCount` SHALL equal the sum of `matches.length` across every entry in `impactedModules`, and a repository with `impactedModules.length === 0` SHALL have `itemsFoundCount === 0` — there is no code path that produces a nonzero item count with zero impacted modules or vice versa.
+
+**Validates: Requirements 10.9, 10.10, 10.11, 10.13**
+
 ## Error Handling
 
 **File parsing errors:** If `XLSX.read` throws (corrupt file, unsupported format, empty file), `ImportPage` catches the error and displays it in an `alert-error` banner; the previously committed inventory is left untouched because parsing happens entirely before any `db` write.
